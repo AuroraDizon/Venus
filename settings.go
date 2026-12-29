@@ -13,7 +13,7 @@ const minSpeed, maxSpeed = .5, 3.
 
 var (
 	color6 = regexp.MustCompile(`^#[0-9a-f]{6}$`)
-	paint  = [5]string{"#191026", "#bb9cf0", "#1f0099", "#ebe4f6", "#9a47ff"}
+	paint  = [6]string{"#191026", "#bb9cf0", "#1f0099", "#ebe4f6", "#9a47ff", "#ffe14d"}
 )
 
 type hotkey struct {
@@ -29,7 +29,7 @@ type settings struct {
 	Hotkey hotkey    `json:"hotkey"`
 	Size   float64   `json:"size"`  // of the letters
 	Look   string    `json:"look"`  // what the window keeps about its colors
-	Paint  [5]string `json:"paint"` // for what floats: back, line, light, letters, clouds
+	Paint  [6]string `json:"paint"` // for what floats: back, line, light, letters, clouds, the word being said
 	Small  bool      `json:"small"` // the small player is only the planet
 	Bar    *[2]int   `json:"bar,omitempty"`
 }

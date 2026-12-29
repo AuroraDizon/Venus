@@ -195,7 +195,7 @@ func onto(c ink) ink {
 const buttonSize = 46.
 
 // drawButton: Venus herself, with a small sign that says she reads.
-func drawButton(k float64, colors [5]string) *paper {
+func drawButton(k float64, colors [6]string) *paper {
 	p := newPaper(buttonSize, buttonSize, k)
 	dark, line, cream := tint(colors[0], .97), tint(colors[1], 1), tint(colors[2], 1)
 	c := buttonSize / 2
@@ -252,7 +252,7 @@ func (p *paper) signs(n now, c ink, x, y, k float64) {
 	}
 }
 
-func inks(colors [5]string) (dark, rose, cream, pale, mark ink) {
+func inks(colors [6]string) (dark, rose, cream, pale, mark ink) {
 	dark, rose, cream, pale = tint(colors[0], .97), tint(colors[1], 1), tint(colors[2], 1), tint(colors[3], 1)
 	mark = cream
 	if math.Abs(shine(cream)-shine(dark)) < .22 {
@@ -262,7 +262,7 @@ func inks(colors [5]string) (dark, rose, cream, pale, mark ink) {
 }
 
 // drawDot is the player at its smallest: the planet, and how far the reading is.
-func drawDot(k float64, n now, colors [5]string) *paper {
+func drawDot(k float64, n now, colors [6]string) *paper {
 	p := newPaper(dotSize, dotSize, k)
 	dark, rose, cream, _, mark := inks(colors)
 	c := dotSize / 2
@@ -281,7 +281,7 @@ func drawDot(k float64, n now, colors [5]string) *paper {
 }
 
 // drawBar is the small player, without the words, which change more often than the rest.
-func drawBar(k float64, n now, speed float64, saved bool, colors [5]string) *paper {
+func drawBar(k float64, n now, speed float64, saved bool, colors [6]string) *paper {
 	p := newPaper(barWide, barHigh, k)
 	dark, rose, cream, pale, mark := inks(colors)
 	m := barRow
@@ -335,8 +335,12 @@ var windowsFont = sync.OnceValue(func() *opentype.Font {
 })
 
 // words writes one line above the buttons: the part of the sentence with the word being said in it.
-func (p *paper) words(s string, from, to int, colors [5]string) {
-	_, _, _, pale, mark := inks(colors)
+func (p *paper) words(s string, from, to int, colors [6]string) {
+	dark, _, _, pale, _ := inks(colors)
+	mark := tint(colors[5], 1)
+	if math.Abs(shine(mark)-shine(dark)) < .3 { // it has to be readable as a letter color too
+		mark = pale
+	}
 	f := typeface
 	if !covered(s) {
 		f = windowsFont()

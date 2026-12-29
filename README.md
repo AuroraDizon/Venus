@@ -14,7 +14,7 @@ Venus is part of the [Solless solar system](https://auroradizon.github.io) of ap
 
 - **Reads what you highlight,** in any program. Press **Ctrl + Alt + R**, or the little Venus that appears beside your text. The same shortcut pauses and goes on.
 - **36 voices on a PC,** a British man to begin with, from half speed to three times as fast.
-- **Lights up each word** as she reads. Click one to go there, or to change it, everywhere in the text if you like.
+- **Lights up each word** as she reads, in one color, and its sentence in another, which helps when you're learning English. Choose the colors yourself. Click one to go there, or to change it, everywhere in the text if you like.
 - **A mini player** that floats above your other programs, or just the planet, when you want her out of the way.
 - **Keeps a text when you press Save,** and only then.
 - **Exports** the text as Word, PDF or plain text, and on a PC the reading as an MP3.
