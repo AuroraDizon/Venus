@@ -457,7 +457,7 @@ func (a *App) openWindow() {
 		return
 	}
 	if err := openBrowser(a.ticket(), a.profile); err != nil {
-		showError("Venus couldn't open her window. It needs Microsoft Edge (part of Windows) or Google Chrome.")
+		showError("Venus couldn't open its window. It needs Microsoft Edge (part of Windows) or Google Chrome.")
 	}
 }
 

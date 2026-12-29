@@ -83,7 +83,7 @@ function stopSample() { sampleTurn++; if (sample) { sample.pause(); sample = nul
 async function play() {
   stopSample();
   if (now.active) return ask('/_do?what=toggle');
-  if (state?.voices !== 'ready') return say('Venus needs her voices first.');
+  if (state?.voices !== 'ready') return say('Venus needs its voices first.');
   let from = 0; const s = getSelection();
   if (s.rangeCount && text.contains(s.anchorNode) && !s.isCollapsed) from = offset(s.getRangeAt(0).startContainer, s.getRangeAt(0).startOffset);
   settle(); ask('/_read', {text: value(), from});
@@ -103,7 +103,7 @@ $('paste').onclick = async () => {
   const r = await fetch('/_clip', {method: 'POST'}); if (!r.ok) return say((await r.text()).trim());
   const t = await r.text(); mine = null; foreign = false; keptID = ''; keptText = null; $('mine').hidden = true;
   if (now.active) await ask('/_do?what=stop');
-  show(t); if (state?.voices !== 'ready') return say('Venus needs her voices first.'); ask('/_read', {text: t, from: 0});
+  show(t); if (state?.voices !== 'ready') return say('Venus needs its voices first.'); ask('/_read', {text: t, from: 0});
 };
 document.addEventListener('keydown', e => {
   if (e.code === 'Space' && (e.ctrlKey || now.active) && !e.target.closest('button,input')) { e.preventDefault(); play(); }
@@ -141,7 +141,7 @@ const kinds = $('kinds'), menu = on => { kinds.hidden = !on; $('save').setAttrib
 $('save').onclick = () => { if (!value().trim()) return say('There’s nothing to save yet.'); menu(kinds.hidden); };
 document.addEventListener('pointerdown', e => { if (!kinds.hidden && !e.target.closest('#kinds,#save')) menu(false); });
 kinds.addEventListener('keydown', e => { const l = [...kinds.children], i = l.indexOf(document.activeElement); if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); l[(i + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length].focus(); } if (e.key === 'Escape') { e.stopPropagation(); menu(false); $('save').focus(); } });
-kinds.onclick = e => { const kind = e.target.dataset.k; if (!kind) return; menu(false); if (kind === 'mp3' && state?.voices !== 'ready') return say('Venus needs her voices first.'); ask('/_save', {text: value(), kind}); };
+kinds.onclick = e => { const kind = e.target.dataset.k; if (!kind) return; menu(false); if (kind === 'mp3' && state?.voices !== 'ready') return say('Venus needs its voices first.'); ask('/_save', {text: value(), kind}); };
 $('saving').lastElementChild.onclick = () => ask('/_save?stop=1');
 function saving(v) {
   $('saving').hidden = !v.busy; $('saving').firstElementChild.textContent = 'Making the sound file'; $('saving').querySelector('progress').value = v.part;
@@ -181,7 +181,7 @@ async function drawVoices() {
   marks();
 }
 async function hear(v, b) {
-  stopSample(); hushFile(); if (state?.voices !== 'ready') return say('Venus needs her voices first.');
+  stopSample(); hushFile(); if (state?.voices !== 'ready') return say('Venus needs its voices first.');
   const turn = sampleTurn; b.classList.add('busy');
   try { const r = await fetch('/_try?voice=' + v.id); if (!r.ok) return say((await r.text()).trim()); const u = URL.createObjectURL(await r.blob()); if (turn !== sampleTurn) return URL.revokeObjectURL(u); sample = new Audio(u); sample.onended = () => URL.revokeObjectURL(u); await sample.play(); }
   catch { if (turn === sampleTurn) say('That voice couldn’t be played.'); } finally { b.classList.remove('busy'); }
@@ -221,7 +221,7 @@ function drawState() {
   if (!recording) $('hotkey').textContent = s.hotkey.name;
   $('hotnote').hidden = state.shortcut; $('hotnote').textContent = 'Another program already uses this shortcut. Click it and press a different one.';
   const getting = state.voices === 'getting', mb = n => Math.round(n / 1e6); $('fetch').hidden = state.voices === 'ready';
-  $('fetchtitle').textContent = getting ? 'Getting the voices' : 'Venus needs her voices';
+  $('fetchtitle').textContent = getting ? 'Getting the voices' : 'Venus needs its voices';
   $('fetchtext').textContent = state.err || (getting ? `${mb(state.have)} of ${mb(state.total)} MB` : `They are downloaded once, ${mb(state.total)} MB, and then work without the internet.`);
   $('fetchbar').hidden = !getting; $('fetchbar').value = state.total ? state.have / state.total : 0; $('fetchgo').hidden = getting; $('fetchgo').textContent = state.err ? 'Try again' : 'Get the voices';
   marks(); blank(); draw();
@@ -259,6 +259,6 @@ function live() {
       settle(); if (value() !== v.text) show(v.text); job = v.job; scrolled = -1; if (v.now) now = v.now; draw();
     }
   };
-  e.onerror = () => { $('status').textContent = 'Venus has stopped. Open her again from her icon.'; };
+  e.onerror = () => { $('status').textContent = 'Venus has stopped. Open it again from its icon.'; };
 }
 looks.load(localStorage.look); page('read'); blank(); draw(); live(); drawVoices(); sounds(null, false); fetch('/_shelf').then(r => r.json()).then(drawShelf);

@@ -43,7 +43,7 @@ func main() {
 	pallas := filepath.Join(cache, "Pallas", "speech")
 	cache = filepath.Join(cache, "Venus")
 	if err := loadParts(cache); err != nil {
-		stopWith("Venus couldn't start her voices. " + err.Error())
+		stopWith("Venus couldn't start its voices. " + err.Error())
 	}
 	if *speech == "" {
 		*speech = filepath.Join(cache, "speech")
@@ -63,7 +63,7 @@ func main() {
 		cache = *dir
 	}
 	if err := os.MkdirAll(*dir, 0o700); err != nil {
-		stopWith("Venus couldn't make the folder for her settings. " + err.Error())
+		stopWith("Venus couldn't make the folder for its settings. " + err.Error())
 	}
 	profile := filepath.Join(cache, "window")
 

@@ -34,7 +34,7 @@ public class Main extends Activity implements Reader.Page {
         web.setBackgroundColor(Color.TRANSPARENT);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.getSettings().setJavaScriptEnabled(true);
-        web.getSettings().setTextZoom(100); // Venus has a letter size of her own
+        web.getSettings().setTextZoom(100); // Venus has a letter size of its own
         web.addJavascriptInterface(new Phone(), "Phone");
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView v, String u) { loaded = true; changed(true); tell("voices", voices); }

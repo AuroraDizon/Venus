@@ -194,7 +194,7 @@ func onto(c ink) ink {
 
 const buttonSize = 46.
 
-// drawButton: Venus herself, with a small sign that says she reads.
+// drawButton: Venus itself, with a small sign that says it reads.
 func drawButton(k float64, colors [6]string) *paper {
 	p := newPaper(buttonSize, buttonSize, k)
 	dark, line, cream := tint(colors[0], .97), tint(colors[1], 1), tint(colors[2], 1)

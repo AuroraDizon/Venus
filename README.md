@@ -6,16 +6,16 @@
 
 Venus is part of the [Solless solar system](https://auroradizon.github.io) of apps.
 
-> **Public beta.** Venus works, but she's new. Expect rough edges, and please [report what you find](https://github.com/AuroraDizon/Venus/issues).
+> **Public beta.** Venus works, but it's new. Expect rough edges, and please [report what you find](https://github.com/AuroraDizon/Venus/issues).
 
 ![Venus reading a story, with the word being said lit up and the violet planet beside it](docs/reading.jpg)
 
-## What she does
+## What it does
 
 - **Reads what you highlight,** in any program. Press **Ctrl + Alt + R**, or the little Venus that appears beside your text. The same shortcut pauses and goes on.
 - **36 voices on a PC,** a British man to begin with, from half speed to three times as fast.
-- **Lights up each word** as she reads, in one color, and its sentence in another, which helps when you're learning English. Choose the colors yourself. Click one to go there, or to change it, everywhere in the text if you like.
-- **A mini player** that floats above your other programs, or just the planet, when you want her out of the way.
+- **Lights up each word** as it reads, in one color, and its sentence in another, which helps when you're learning English. Choose the colors yourself. Click one to go there, or to change it, everywhere in the text if you like.
+- **A mini player** that floats above your other programs, or just the planet, when you want it out of the way.
 - **Keeps a text when you press Save,** and only then.
 - **Exports** the text as Word, PDF or plain text, and on a PC the reading as an MP3.
 - **Looks the way you like:** sixteen themes, any color of your own, and a planet of moving clouds you can turn with the mouse.
@@ -33,9 +33,9 @@ Venus is part of the [Solless solar system](https://auroradizon.github.io) of ap
 
 1. Download **Venus.exe** from [the newest release](https://github.com/AuroraDizon/Venus/releases/latest) and put it in a folder of your own. It's the only file you need.
 2. Open it. Windows may say it doesn't know the program yet: choose **More info**, then **Run anyway**.
-3. The first time, Venus fetches her voices (366 MB). After that she works without the internet.
+3. The first time, Venus fetches its voices (366 MB). After that it works without the internet.
 
-You need 64-bit Windows 10 or 11, with Microsoft Edge or Google Chrome. A graphics card isn't needed. Venus waits beside the clock; to have her there every day, turn on **Start with Windows** in Settings.
+You need 64-bit Windows 10 or 11, with Microsoft Edge or Google Chrome. A graphics card isn't needed. Venus waits beside the clock; to have it there every day, turn on **Start with Windows** in Settings.
 
 **Android 8 and newer**
 
@@ -44,20 +44,20 @@ You need 64-bit Windows 10 or 11, with Microsoft Edge or Google Chrome. A graphi
 1. Download **Venus.apk** from [the newest release](https://github.com/AuroraDizon/Venus/releases/latest) on your phone, open it, and allow the installation when Android asks.
 2. Highlight text in any app and choose **Read with Venus**. It may be behind the three dots of that menu. You can also share text to Venus, or paste it.
 
-She goes on with the screen off, with buttons in the notification. She uses the voices of your phone, so they differ from the ones on a PC. Venus herself has no access to the internet there; voices marked "uses the internet" send the text to their maker.
+It goes on with the screen off, with buttons in the notification. It uses the voices of your phone, so they differ from the ones on a PC. Venus itself has no access to the internet there; voices marked "uses the internet" send the text to their maker.
 
-Venus doesn't update herself yet: look here for new versions. A new one takes over from the old one and keeps your texts and settings.
+Venus doesn't update itself yet: look here for new versions. A new one takes over from the old one and keeps your texts and settings.
 
 ## Good to know
 
 - The voices speak English.
 - Windows doesn't let Venus see into programs that run as administrator.
-- Scanned pages and photos have no text in them to highlight, so she can't read those.
+- Scanned pages and photos have no text in them to highlight, so it can't read those.
 - On a PC the lit word is a close guess. On a phone the voice tells.
 - To see what you highlighted, Venus asks the program to copy it, then puts back what you had copied before.
 
 ## Licenses
 
-Venus's own code is [MIT licensed](LICENSE). The voices are [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). Venus.exe as a whole is under the [GPL 3](GPL-3.txt), because eSpeak NG is inside it. [LICENSES.txt](LICENSES.txt) has the whole list, and [BUILDING.md](BUILDING.md) tells how to build her.
+Venus's own code is [MIT licensed](LICENSE). The voices are [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). Venus.exe as a whole is under the [GPL 3](GPL-3.txt), because eSpeak NG is inside it. [LICENSES.txt](LICENSES.txt) has the whole list, and [BUILDING.md](BUILDING.md) tells how to build it.
 
 Made by **Solless**. Say hello on [Discord](https://discord.gg/v7X4qz9tAx).

@@ -36,7 +36,7 @@ public class Reader extends Service implements TextToSpeech.OnInitListener {
     private AudioManager audio;
     private AudioFocusRequest focus;
     // The voice sounds in Google's app, and Android sends the buttons of headphones to the app that made
-    // a sound last. So Venus plays silence of her own beside it.
+    // a sound last. So Venus plays silence of its own beside it.
     private AudioTrack silence;
     private boolean lostForNow, noisy;
     private PowerManager.WakeLock awake; // so the next sentence comes with the screen off too

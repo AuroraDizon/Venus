@@ -1,5 +1,5 @@
-// Venus herself: a ball of gas, drawn live. Clouds are carried round by the wind, faster at the equator, and
-// folded into each other; the air above them catches the light past the planet's edge. Drag to turn her.
+// Venus itself: a ball of gas, drawn live. Clouds are carried round by the wind, faster at the equator, and
+// folded into each other; the air above them catches the light past the planet's edge. Drag to turn it.
 // Without a graphics card for it, the picture in the page stays.
 const VERT = `#version 300 es
 in vec2 p; out vec2 at; void main() { at = p * 1.32; gl_Position = vec4(p, 0, 1); }`;
@@ -15,7 +15,7 @@ float fbm(vec3 p, int n) { float a = .5, s = 0.; for (int i = 0; i < n; i++) { s
 vec3 roundY(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(c * v.x + s * v.z, v.y, c * v.z - s * v.x); }
 // how thick the clouds are at a place; far is how long the wind has carried them
 float clouds(vec3 n, float far, vec3 seed, int fine) {
-  float y = n.y, wind = .55 * exp(-y * y * 3.) ; vec3 q = roundY(n, spin + far * wind - 1.5 * abs(y) - .5 * y * y); // the slant makes the sideways Y she is known for
+  float y = n.y, wind = .55 * exp(-y * y * 3.) ; vec3 q = roundY(n, spin + far * wind - 1.5 * abs(y) - .5 * y * y); // the slant makes the sideways Y it is known for
   q = vec3(q.x, q.y * 2.5, q.z) + seed;
   vec3 w = vec3(fbm(q * 1.15, 3), fbm(q * 1.15 + 5.2, 3) * .5, fbm(q * 1.15 + 9.7, 3));
   float a = fbm(q * 1.5 + w * 1.7, fine);

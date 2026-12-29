@@ -41,7 +41,7 @@ try:
     ask('/_mini', {'Text': text}); b = until(bar); ok('Mini player shows it, with nothing being read', b); shape = b and round(b[1] / b[2], 1)
     click(146, 64); ok('its play button reads the text of the window', until(lambda: now['active'] and not now['waking'], 9)); w0 = now['word']; time.sleep(1); ok('words go on', now['word'] != w0)
     click(146, 64); ok('and pauses', until(lambda: now['paused'])); click(146, 64); click(276, 64); ok('the bookmark saves', until(lambda: os.path.isdir(d + '/saved') and len(os.listdir(d + '/saved')) == 1)); click(232, 64); ok('speed', json.load(open(d + '/settings.json'))['speed'] == 1.2)
-    click(350, 64); b2 = until(lambda: bar() and bar()[1] == bar()[2] and bar()); ok('the minus leaves only the planet', b2); ok('and she reads on', now['active'])
+    click(350, 64); b2 = until(lambda: bar() and bar()[1] == bar()[2] and bar()); ok('the minus leaves only the planet', b2); ok('and it reads on', now['active'])
     size = 72; click(36, 36); size = 420; ok('a click on the planet brings the player back', until(lambda: bar() and round(bar()[1] / bar()[2], 1) == shape))
     click(314, 64); ok('the arrows open the window', until(page, 9)); time.sleep(2.5); ok('and the small player goes', not bar())
     ask('/_mini', {'Text': ''}); ok('small again: the window is minimized, not closed', until(lambda: page() and u.IsIconic(page()) and bar())); time.sleep(.5); click(386, 64); ok('the cross stops and hides it', until(lambda: not bar() and not now['active']))
