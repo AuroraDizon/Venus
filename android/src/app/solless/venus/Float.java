@@ -23,12 +23,14 @@ public class Float extends Service implements Reader.Page {
     private Frame root;
     private Planet dot, inCard;
     private View card;
-    private TextView words, speed, copied;
+    private TextView words, speed, copied, tapped;
+    private View veil; // over the screen while a place is chosen
     private ImageView play, back, next, save;
     private boolean open, reading; // the card is open; the copied text is wanted
+    private String told = "";
     private int[] paint;
     private int homeX, homeY; // where the planet was before it opened
-    private String natural = "";
+    private String natural = "", said = "";
     private final Handler main = new Handler(Looper.getMainLooper());
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("venus", MODE_PRIVATE); }
@@ -67,7 +69,7 @@ public class Float extends Service implements Reader.Page {
         Frame(Context c) { super(c); }
         @Override public void onWindowFocusChanged(boolean has) {
             super.onWindowFocusChanged(has);
-            if (has && reading) main.postDelayed(Float.this::readCopied, 60);
+            if (has && reading) main.postDelayed(Float.this::readCopied, 120);
         }
         @Override public boolean onTouchEvent(MotionEvent e) {
             if (e.getActionMasked() == MotionEvent.ACTION_OUTSIDE && open) { open(false); return true; }
@@ -172,6 +174,71 @@ public class Float extends Service implements Reader.Page {
         return v;
     }
 
+    private TextView wide(String name, boolean strong, View.OnClickListener go) {
+        TextView v = new TextView(this);
+        v.setText(name);
+        v.setTextColor(strong ? on(paint[2]) : paint[3]);
+        v.setTextSize(16);
+        v.setGravity(Gravity.CENTER);
+        v.setBackground(strong ? shape(paint[2], 16, 0) : shape(paint[1] & 0xffffff | 0x26000000, 16, 0));
+        v.setOnClickListener(go);
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, dp(48));
+        l.topMargin = dp(6);
+        v.setLayoutParams(l);
+        return v;
+    }
+
+    /** Waits for a tap on the word to begin with. */
+    @SuppressLint("ClickableViewAccessibility")
+    private void choose() {
+        if (Screen.me == null) {
+            open(false);
+            startActivity(new Intent(this, Main.class).putExtra("tap", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return;
+        }
+        if (veil != null) return;
+        if (Reader.active && Reader.me != null) Reader.me.pause(true);
+        open(false);
+        root.setVisibility(View.GONE);
+        FrameLayout v = new FrameLayout(this);
+        v.setBackgroundColor(0x38000000);
+        TextView t = new TextView(this);
+        t.setText("Tap the word to start from");
+        t.setTextColor(paint[3]);
+        t.setTextSize(17);
+        t.setPadding(dp(18), dp(12), dp(8), dp(12));
+        TextView no = new TextView(this);
+        no.setText("Cancel");
+        no.setTextColor(line());
+        no.setTextSize(17);
+        no.setPadding(dp(12), dp(12), dp(18), dp(12));
+        no.setOnClickListener(x -> unveil());
+        LinearLayout l = new LinearLayout(this);
+        l.setBackground(shape(paint[0] | 0xff000000, 22, paint[1] & 0xffffff | 0x60000000));
+        l.addView(t);
+        l.addView(no);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        p.bottomMargin = dp(48);
+        v.addView(l, p);
+        v.setOnTouchListener((w, e) -> {
+            if (e.getActionMasked() != MotionEvent.ACTION_UP) return true;
+            int x = Math.round(e.getRawX()), y = Math.round(e.getRawY());
+            unveil();
+            said = "Finding the text…";
+            main.postDelayed(() -> { if (Screen.me != null) Screen.me.readAt(x, y); }, 150);
+            return true;
+        });
+        WindowManager.LayoutParams q = new WindowManager.LayoutParams(-1, -1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
+        q.setTitle("Venus, choosing a place");
+        try { windows.addView(v, q); veil = v; } catch (RuntimeException e) { root.setVisibility(View.VISIBLE); }
+    }
+
+    private void unveil() {
+        if (veil != null) windows.removeView(veil);
+        veil = null;
+        if (root != null) root.setVisibility(View.VISIBLE);
+    }
+
     private GradientDrawable shape(int color, float round, int edge) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
@@ -206,7 +273,7 @@ public class Float extends Service implements Reader.Page {
         words = new TextView(this);
         words.setTextColor(paint[3]);
         words.setTextSize(16);
-        words.setMaxLines(3);
+        words.setMaxLines(5);
         words.setMinLines(2);
         words.setGravity(Gravity.CENTER_VERTICAL);
         words.setPadding(dp(10), 0, dp(4), 0);
@@ -229,16 +296,10 @@ public class Float extends Service implements Reader.Page {
         for (View v : new View[]{back, play, next, speed, save, stop}) row.addView(v);
         c.addView(row, new LinearLayout.LayoutParams(-1, -2));
 
-        copied = new TextView(this);
-        copied.setText("Read what I copied");
-        copied.setTextColor(on(paint[2]));
-        copied.setTextSize(16);
-        copied.setGravity(Gravity.CENTER);
-        copied.setBackground(shape(paint[2], 16, 0));
-        copied.setOnClickListener(v -> askCopied());
-        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, dp(48));
-        l.topMargin = dp(4);
-        c.addView(copied, l);
+        tapped = wide("Read from where I tap", true, v -> choose());
+        c.addView(tapped);
+        copied = wide("Read what I copied", false, v -> askCopied());
+        c.addView(copied);
         card = c;
         card.setVisibility(View.GONE);
         root.addView(card, new FrameLayout.LayoutParams(Math.min(dp(330), getResources().getDisplayMetrics().widthPixels - dp(16)), -2));
@@ -346,21 +407,37 @@ public class Float extends Service implements Reader.Page {
 
     private void close() {
         if (Reader.active && Reader.me != null) { Reader.me.end(""); open(false); return; }
-        Toast.makeText(this, "The planet comes back when Venus reads or is opened.", Toast.LENGTH_LONG).show();
         stopSelf();
     }
 
-    /** Comes to the front for a moment, for only then Android lets an app see what was copied. */
+    /** Something to tell, in the small player itself: Android hides an app's short messages when its notifications are off. */
+    static void note(String s) {
+        if (me == null) return;
+        me.reading = false;
+        me.said = s;
+        if (!s.isEmpty()) me.open(true);
+        me.changed(false);
+    }
+
     private void askCopied() {
         reading = true;
+        said = "Looking at what you copied…";
+        changed(false);
+        try { startActivity(new Intent(this, Paste.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_MULTIPLE_TASK)); }
+        catch (RuntimeException e) { comeForward(); return; }
+        main.postDelayed(this::comeForward, 1800); // some phones don't let it open
+    }
+
+    /** The other way: the planet itself takes the focus for a moment. */
+    private void comeForward() {
+        if (!reading || root == null) return;
         at.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
         windows.updateViewLayout(root, at);
-        main.postDelayed(() -> { if (reading) readCopied(); }, 900);
+        main.postDelayed(this::readCopied, 900);
     }
 
     private void readCopied() {
         if (!reading || root == null) return;
-        reading = false;
         CharSequence t = null;
         try {
             ClipData c = getSystemService(android.content.ClipboardManager.class).getPrimaryClip();
@@ -368,8 +445,8 @@ public class Float extends Service implements Reader.Page {
         } catch (RuntimeException e) { /* too large, or not ours to see */ }
         at.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
         windows.updateViewLayout(root, at);
-        if (t == null || t.toString().trim().isEmpty()) Toast.makeText(this, "Nothing is copied yet. Highlight some text and choose Copy first.", Toast.LENGTH_LONG).show();
-        else Reader.read(this, t.toString(), 0);
+        if (t == null || t.toString().trim().isEmpty()) note("Venus can’t see any copied text. Highlight some text and choose Copy, then try again. Or open Venus and press Paste.");
+        else { note(""); Reader.read(this, t.toString(), 0); }
     }
 
     @Override public void shelf() { changed(false); }
@@ -378,6 +455,11 @@ public class Float extends Service implements Reader.Page {
         if (root == null) return;
         dot.invalidate();
         inCard.invalidate();
+        if (!Reader.active && !Reader.error.isEmpty() && !Reader.error.equals(told)) { // what went wrong has to be seen
+            told = Reader.error;
+            if (!open) { open(true); return; }
+        }
+        if (Reader.active) told = "";
         if (!open) return;
         boolean on = Reader.active;
         for (View v : new View[]{back, next, save}) { v.setEnabled(on); v.setAlpha(on ? 1 : .3f); }
@@ -388,7 +470,9 @@ public class Float extends Service implements Reader.Page {
         float s = Reader.speed(this);
         speed.setText((s == Math.round(s) ? String.valueOf(Math.round(s)) : String.valueOf(Math.round(s * 100) / 100.0)) + "×");
         copied.setVisibility(on ? View.GONE : View.VISIBLE);
-        words.setText(on ? line(Reader.text, Reader.piece, Reader.word) : "Highlight text in any app, choose Copy, then press the button below.");
+        tapped.setText(on ? "Read from another place" : "Read from where I tap");
+        if (on) said = "";
+        words.setText(on ? Reader.fetching ? "Getting this voice…" : line(Reader.text, Reader.piece, Reader.word) : !said.isEmpty() ? said : !Reader.error.isEmpty() ? Reader.error : "Tap a word to start there, or copy some text first.");
     }
 
     /** The part of the sentence with the word being said, about two lines of it. */
@@ -412,10 +496,13 @@ public class Float extends Service implements Reader.Page {
 
     @Override public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
+        if (veil != null) unveil();
         if (root != null) restyle();
     }
 
     @Override public void onDestroy() {
+        if (veil != null) try { windows.removeView(veil); } catch (RuntimeException e) { /* gone already */ }
+        veil = null;
         if (root != null) try { windows.removeView(root); } catch (RuntimeException e) { /* gone already */ }
         root = null;
         if (me == this) me = null;

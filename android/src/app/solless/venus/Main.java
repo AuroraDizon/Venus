@@ -38,7 +38,7 @@ public class Main extends Activity implements Reader.Page {
         web.getSettings().setTextZoom(100); // Venus has a letter size of its own
         web.addJavascriptInterface(new Phone(), "Phone");
         web.setWebViewClient(new WebViewClient() {
-            @Override public void onPageFinished(WebView v, String u) { loaded = true; changed(true); tell("voices", voices); tell("floats", String.valueOf(Float.wanted(Main.this))); }
+            @Override public void onPageFinished(WebView v, String u) { loaded = true; changed(true); tell("voices", voices); tell("floats", String.valueOf(Float.wanted(Main.this))); taps(); }
         });
         frame.addView(web, new FrameLayout.LayoutParams(-1, -1));
         frame.setOnApplyWindowInsetsListener((v, in) -> {
@@ -64,6 +64,7 @@ public class Main extends Activity implements Reader.Page {
         Reader.page = this;
         Float.show(this); // also when the permission was just given
         if (loaded) tell("floats", String.valueOf(Float.wanted(this)));
+        taps();
         if (loaded) changed(true);
         listVoices(); // again each time: more may have been installed
     }
@@ -78,6 +79,17 @@ public class Main extends Activity implements Reader.Page {
         web.destroy();
         super.onDestroy();
     }
+
+    /** Tells whether reading from a tap is allowed, and goes there when the floating planet asked for it. */
+    private void taps() {
+        if (!loaded) return;
+        boolean go = getIntent().getBooleanExtra("tap", false);
+        getIntent().removeExtra("tap");
+        tell("taps", (Screen.me != null) + "," + go);
+    }
+
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); taps(); }
+    @Override protected void onResume() { super.onResume(); web.postDelayed(this::taps, 700); }
 
     private void listVoices() {
         if (samples != null) samples.shutdown();
@@ -204,6 +216,9 @@ public class Main extends Activity implements Reader.Page {
                 tell("floats", String.valueOf(Float.wanted(Main.this)));
             });
         }
+        /** Android's own page, where reading from a tap is allowed or not. */
+        @JavascriptInterface public void allowTap() { runOnUiThread(() -> { try { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); } catch (RuntimeException e) { tell("saved", "'Open your phone’s Settings and look for Accessibility.'"); } }); }
+        @JavascriptInterface public void appPage() { runOnUiThread(() -> { try { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", getPackageName(), null))); } catch (RuntimeException e) { /* no such page */ } }); }
         @JavascriptInterface public String clip() {
             ClipData c = getSystemService(ClipboardManager.class).getPrimaryClip();
             CharSequence t = c == null || c.getItemCount() == 0 ? null : c.getItemAt(0).coerceToText(Main.this);

@@ -8,7 +8,7 @@
 - `export.go` Word, PDF and text; `sound.go` MP3, through Windows' own encoder
 - `say.go`, `reader.go` the voices (Kokoro, through sherpa-onnx); `models.go` fetches them, or takes Pallas's copy
 - `web/` the window; `android/` the phone app. They share `web/gas.js` (Venus, a WebGL shader) and `web/theme.js` (the themes)
-- `android/src/.../Float.java` the floating planet and its small player
+- `android/src/.../Float.java` the floating planet and its small player; `Screen.java` reading from a tap, an accessibility service; `Paste.java` looks at what was copied
 - After changing the clouds: `node tools/still.js VIOLET.png NATURAL.png`, `python tools/planet.py VIOLET.png NATURAL.png`, `python tools/icofix.py venus.ico`, for the icons and the picture shown without a graphics card
 - `parts_windows.go` unpacks the speech engine, as in Pallas; `tools/stubs.py` makes `parts_windows_amd64.S` again after a new sherpa-onnx
 

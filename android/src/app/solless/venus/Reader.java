@@ -20,6 +20,8 @@ public class Reader extends Service implements TextToSpeech.OnInitListener {
     // the text to begin with: too long, perhaps, to travel in an Intent
     private static String waiting;
     private static int waitingFrom;
+    private static Runnable waitingMore;
+    private Runnable more; // where more text comes from when this is finished
     // what the window shows; it stays when the reading is over
     static String text = "", error = "";
     static int job;
@@ -41,7 +43,10 @@ public class Reader extends Service implements TextToSpeech.OnInitListener {
     private boolean lostForNow, noisy;
     private PowerManager.WakeLock awake; // so the next sentence comes with the screen off too
 
-    static void read(Context c, String t, int from) {
+    static void read(Context c, String t, int from) { read(c, t, from, null); }
+
+    static void read(Context c, String t, int from, Runnable more) {
+        waitingMore = more;
         t = t.replace("\r\n", "\n").replace('\r', '\n').replace('\u00a0', ' ').replaceAll("\\s+$", "");
         if (t.length() > 2000000) t = t.substring(0, 2000000);
         waiting = t;
@@ -128,6 +133,8 @@ public class Reader extends Service implements TextToSpeech.OnInitListener {
 
     private void begin(String t, int from) {
         waiting = null;
+        more = waitingMore;
+        waitingMore = null;
         pieces = Split.split(t);
         error = "";
         if (pieces.isEmpty()) { error = "There’s nothing to read yet."; active = false; tell(true); return; }
@@ -237,7 +244,7 @@ public class Reader extends Service implements TextToSpeech.OnInitListener {
         }
         @Override public void onDone(String id) {
             on(id, (i, from) -> {
-                if (i + 1 >= pieces.size()) end("");
+                if (i + 1 >= pieces.size()) finished();
                 else if (i + 2 < pieces.size()) say(i + 2, 0, TextToSpeech.QUEUE_ADD);
             });
         }
@@ -267,7 +274,7 @@ public class Reader extends Service implements TextToSpeech.OnInitListener {
     void skip(int by) {
         if (!active) return;
         if (by < 0 && said > 25) by++;
-        if (at + by >= pieces.size()) { end(""); return; }
+        if (at + by >= pieces.size()) { finished(); return; }
         at = Math.max(0, at + by);
         said = 0;
         paused = false;
@@ -301,7 +308,19 @@ public class Reader extends Service implements TextToSpeech.OnInitListener {
     /** another voice or speed */
     void again() { if (active && !paused) speak(); }
 
+    private void finished() {
+        if (more == null) { end(""); return; }
+        Runnable m = more;
+        more = null;
+        turn++;
+        tts.stop();
+        waking = true;
+        tell(false);
+        m.run();
+    }
+
     void end(String why) {
+        more = null;
         active = paused = waking = false;
         error = why;
         turn++;

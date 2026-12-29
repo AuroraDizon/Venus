@@ -62,6 +62,8 @@ $('kinds').onclick = e => { const k = e.target.dataset.k; if (k === undefined &&
 window.saved = t => say(t);
 let asked = false; // for the planet above other apps
 window.floats = on => { if (asked && !on) $('floathelp').hidden = false; if (on) $('floathelp').hidden = true; floating = on; $('floaton').checked = on; blank(); };
+window.taps = (on, go) => { $('tapon').hidden = !on; $('tapoff').hidden = on; if (go) { page('settings'); $('taphead').scrollIntoView({block: 'start'}); } };
+$('tapgo').onclick = () => P.allowTap(); $('tappage').onclick = () => P.appPage();
 $('floaton').onchange = () => { asked = $('floaton').checked; P.floating($('floaton').checked); };
 $('floatask').onclick = () => { asked = true; page('settings'); P.floating(true); };
 function keepIt() { const id = P.keepText(keptID, value()); if (!id) return say('It couldn’t be saved.'); keptID = id; drawShelf(); say('Saved in Venus.', 'See it', () => page('saved')); }

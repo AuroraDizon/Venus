@@ -12,14 +12,18 @@
   <section id="voices" class="page" hidden><header><h1>Voices</h1><button class="btn" id="more">Get more</button></header><div id="list"></div></section>
   <section id="settings" class="page" hidden><header><h1>Settings</h1></header><div class="in">
     <h2>Floating planet</h2><label class="row"><span>Keep a small planet above other apps</span><input type="checkbox" class="sw" id="floaton"></label>
-    <p>Highlight text anywhere and choose Copy, then tap the planet and press “Read what I copied”. While Venus reads, tap it for pause, speed and the rest. Drag it where you like.</p>
+    <p>Tap the planet and choose “Read from where I tap”, or copy some text and choose “Read what I copied”. While Venus reads, tap the planet for pause, speed and the rest. Drag it where you like.</p>
     <p id="floathelp" hidden>Android asks you to allow Venus to “display over other apps”. If that switch is gray, open your phone’s Settings, Apps, Venus, the three dots at the top, and choose “Allow restricted settings”. Then try again.</p>
+    <h2 id="taphead">Read from where I tap</h2><p id="tapon" hidden>This is on. Tap the planet, choose “Read from where I tap”, then tap a word in any app.</p>
+    <div id="tapoff"><p>For this, Android wants you to allow Venus under <b>Accessibility</b>. Android’s warning about it is a strong one, because it lets an app see the text on your screen. Venus looks only when you choose “Read from where I tap”, and again to go on when that text is finished. It has no access to the internet, and keeps nothing unless you press Save.</p>
+    <p>On the next page, find <b>Venus</b>, perhaps under “Installed apps” or “Downloaded apps”, and turn it on.</p><button class="btn" id="tapgo">Open Accessibility</button>
+    <p id="taphelp">Is the switch gray, or does Android say it’s restricted? Open Venus’s own page, press the three dots at the top, choose “Allow restricted settings”, and try again.</p><button class="btn" id="tappage">Open Venus’s page</button></div>
     <div id="looks"></div>
     <h2>Size of the letters</h2><input type="range" id="size" min="15" max="34" step="1" aria-label="Size of the letters">
     <h2>Reading in any app</h2><p>Highlight some text. In the menu that appears, choose <b>Read with Venus</b>. It may be behind the three dots at the end of that menu. You stay in the app while it reads.</p>
     <p>In an app without that menu, use <b>Share</b> and choose Venus, or copy the text and press Paste here.</p>
     <p>Pause, skip and stop from the notification or the lock screen. It goes on with the screen off.</p>
-    <h2>Private</h2><p>Venus has no access to the internet, and what it reads is only kept when you press Save. Saved texts stay in Venus on this phone, and go when you delete them or remove the app. The voices belong to your phone. The ones marked “uses the internet” send the text to their maker to be spoken; the others work on the phone alone.</p></div></section>
+    <h2>Private</h2><p>Venus has no access to the internet, and what it reads is only kept when you press Save. It sees other apps’ text only if you allow “Read from where I tap”, and then only when you use it. Saved texts stay in Venus on this phone, and go when you delete them or remove the app. The voices belong to your phone. The ones marked “uses the internet” send the text to their maker to be spoken; the others work on the phone alone.</p></div></section>
   <div id="deck">
     <div id="progress"><i></i></div><p id="status" role="status"></p>
     <div id="row"><button id="who"></button><button id="back" class="round" aria-label="Back a sentence"><svg viewBox="0 0 24 24"><path d="M18.5 6v12L9.5 12zM5.5 6h2.2v12H5.5z"/></svg></button><button id="play" class="round big" aria-label="Read aloud"><svg viewBox="0 0 24 24"><path id="playicon" d="M8 5.5v13l11-6.5z"/></svg></button><button id="next" class="round" aria-label="On a sentence"><svg viewBox="0 0 24 24"><path d="M5.5 6v12l9-6zM16.3 6h2.2v12h-2.2z"/></svg></button><button id="speed" aria-label="Speed"></button></div>

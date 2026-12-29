@@ -45,7 +45,7 @@ You need 64-bit Windows 10 or 11, with Microsoft Edge or Google Chrome. A graphi
 1. Download **Venus.apk** from [the newest release](https://github.com/AuroraDizon/Venus/releases/latest) on your phone, open it, and allow the installation when Android asks.
 2. Highlight text in any app and choose **Read with Venus**. It may be behind the three dots of that menu. You can also share text to Venus, or paste it.
 
-**A floating planet,** if you turn it on: a small Venus that stays above your other apps. Copy some text, tap the planet, and press "Read what I copied". While it reads, tap the planet for pause, speed, save and the words. Android asks once whether Venus may display over other apps.
+**A floating planet,** if you turn it on: a small Venus that stays above your other apps. Tap the planet and choose "Read from where I tap", then tap a word in any app: Venus reads from there and scrolls on by itself. Or copy some text and choose "Read what I copied". While it reads, tap the planet for pause, speed, save and the words. Android asks once whether Venus may display over other apps. Reading from a tap also needs Venus allowed under Accessibility, because it has to see the text on the screen. Venus looks only when you choose it, and again to go on when that text is finished, and it has no access to the internet.
 
 It goes on with the screen off, with buttons in the notification. It uses the voices of your phone, so they differ from the ones on a PC. Venus itself has no access to the internet there; voices marked "uses the internet" send the text to their maker.
 

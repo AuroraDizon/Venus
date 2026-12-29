@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="screen">Lets Venus read aloud from the word you tap, in other apps.\n\nVenus looks at the text on the screen only when you press “Read from where I tap”, and again to go on when that text is finished. It has no access to the internet, and keeps nothing unless you press Save.</string>
+  <string name="screen_short">Read aloud from where you tap</string>
+</resources>
