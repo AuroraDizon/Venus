@@ -32,9 +32,11 @@ func deskEvent(kind, a, b C.int) {
 func deskRun()  { runtime.LockOSThread(); C.desk_run() }
 func deskQuit() { C.desk_quit() }
 
-func setHotkey(k hotkey) bool { return C.desk_hotkey(C.int(k.Mods), C.int(k.Key)) != 0 }
-func watchMouse(on bool)      { C.desk_watch(num(on)) }
-func hideFloating(which int)  { C.desk_hide(C.int(which)) }
+func setHotkey(which int, k hotkey) bool {
+	return C.desk_hotkey(C.int(which), C.int(k.Mods), C.int(k.Key)) != 0
+}
+func watchMouse(on bool)     { C.desk_watch(num(on)) }
+func hideFloating(which int) { C.desk_hide(C.int(which)) }
 
 const stay = math.MinInt32 // leave the floating window where it is
 
@@ -116,6 +118,7 @@ func (o *output) close()        { C.out_close(o.p) }
 const (
 	evReady  = C.EV_READY
 	evHotkey = C.EV_HOTKEY
+	evHere   = C.EV_HERE
 	evMarked = C.EV_MARKED
 	evAway   = C.EV_AWAY
 	evClick  = C.EV_CLICK
@@ -126,6 +129,7 @@ const (
 
 	floatButton = C.BUTTON
 	floatBar    = C.BAR
+	floatMark   = C.MARK
 
 	menuOpen   = C.M_OPEN
 	menuClip   = C.M_CLIP

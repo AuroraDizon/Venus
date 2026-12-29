@@ -14,7 +14,8 @@ type job struct {
 	id     int
 	text   string
 	pieces []piece
-	inside bool // started in Venus's own window
+	next   func() // what comes after its end, such as the next page
+	inside bool   // started in Venus's own window
 }
 
 // now is what is being read, for the window and the small player.
@@ -53,14 +54,24 @@ func newPlayer(v *speaker, voice func() (string, float64), tell func(now)) *play
 
 // read begins a text, at a place in it. false when there's nothing in it to say.
 func (p *player) read(text string, from int, inside bool) bool {
-	l := split(text)
+	return p.readJob(&job{text: text, inside: inside}, from)
+}
+
+// readOn reads, and then calls next instead of stopping.
+func (p *player) readOn(text string, from int, next func()) bool {
+	return p.readJob(&job{text: text, next: next}, from)
+}
+
+func (p *player) readJob(j *job, from int) bool {
+	l := split(j.text)
 	if len(l) == 0 {
 		return false
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.jobs++
-	p.job = &job{p.jobs, text, l, inside}
+	j.id, j.pieces = p.jobs, l
+	p.job = j
 	p.begin(p.job.pieceAt(from))
 	return true
 }
@@ -141,6 +152,17 @@ func (p *player) toggle() {
 	p.pause(!n.Paused)
 }
 
+// onward leaves the reading going while the next page is fetched; the lock is held.
+func (p *player) onward() {
+	if p.stop != nil {
+		p.stop()
+		p.stop = nil
+	}
+	p.turn++
+	p.put(func(n *now) { n.Waking = true })
+	go p.job.next()
+}
+
 func (p *player) nudge() {
 	select {
 	case p.wake <- struct{}{}:
@@ -160,7 +182,11 @@ func (p *player) skip(by int) {
 		by++
 	}
 	if p.at+by >= len(p.job.pieces) {
-		p.finish("")
+		if p.job.next != nil {
+			p.onward()
+		} else {
+			p.finish("")
+		}
 		return
 	}
 	p.begin(max(0, p.at+by))
@@ -260,7 +286,13 @@ func (p *player) run(ctx context.Context, turn int, j *job, at int) {
 			}
 		}
 		if !ok {
-			mine(func() { p.finish("") })
+			mine(func() {
+				if j.next != nil {
+					p.onward()
+				} else {
+					p.finish("")
+				}
+			})
 			return
 		}
 		if s.i < 0 {

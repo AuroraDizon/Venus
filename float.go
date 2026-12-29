@@ -238,6 +238,13 @@ func speedName(v float64) string {
 	return strings.TrimSuffix(strings.TrimRight(fmt.Sprintf("%.2f", v), "0"), ".") + "×"
 }
 
+// drawMark is a color that is laid over a word of a page; the word stays readable under it.
+func drawMark(w, h int, c string) *paper {
+	p := &paper{w, h, 1, make([]byte, w*h*4)}
+	p.shape(tint(c, .42), 0, box(0, 0, float64(w), float64(h), math.Min(5, float64(h)/5)))
+	return p
+}
+
 // signs draws what the big button does now, around a point.
 func (p *paper) signs(n now, c ink, x, y, k float64) {
 	switch {

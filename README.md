@@ -13,6 +13,7 @@ Venus is part of the [Solless solar system](https://auroradizon.github.io) of ap
 ## What it does
 
 - **Reads what you highlight,** in any program. Press **Ctrl + Alt + R**, or the little Venus that appears beside your text. The same shortcut pauses and goes on.
+- **Reads books in your browser.** Put the pointer on a word and press **Ctrl + Alt + E**. Venus reads from there, marks each word on the page, and turns the page when there's a "Next page" button, as in Google Play Books. Windows only.
 - **36 voices on a PC,** a British man to begin with, from half speed to three times as fast.
 - **Lights up each word** as it reads, in one color, and its sentence in another, which helps when you're learning English. Choose the colors yourself. Click one to go there, or to change it, everywhere in the text if you like.
 - **A mini player** that floats above your other programs, or just the planet, when you want it out of the way.
@@ -52,6 +53,7 @@ Venus doesn't update itself yet: look here for new versions. A new one takes ove
 
 - The voices speak English.
 - Windows doesn't let Venus see into programs that run as administrator.
+- Some online books, such as Kindle's, are shown as pictures. Venus can't read those yet.
 - Scanned pages and photos have no text in them to highlight, so it can't read those.
 - On a PC the lit word is a close guess. On a phone the voice tells.
 - To see what you highlighted, Venus asks the program to copy it, then puts back what you had copied before.

@@ -27,6 +27,7 @@ type settings struct {
 	Speed  float64   `json:"speed"`
 	Button bool      `json:"button"` // show the button when text is highlighted
 	Hotkey hotkey    `json:"hotkey"`
+	Here   hotkey    `json:"here"`  // reads from the pointer on
 	Size   float64   `json:"size"`  // of the letters
 	Look   string    `json:"look"`  // what the window keeps about its colors
 	Paint  [6]string `json:"paint"` // for what floats: back, line, light, letters, clouds, the word being said
@@ -41,7 +42,7 @@ type keeper struct {
 }
 
 func openSettings(at string) *keeper {
-	k := &keeper{at: at, v: settings{Voice: sayVoices[0].ID, Speed: 1, Button: true, Hotkey: hotkey{2 | 1, 'R', "Ctrl + Alt + R"}, Size: 19}}
+	k := &keeper{at: at, v: settings{Voice: sayVoices[0].ID, Speed: 1, Button: true, Hotkey: hotkey{2 | 1, 'R', "Ctrl + Alt + R"}, Here: hotkey{2 | 1, 'E', "Ctrl + Alt + E"}, Size: 19}}
 	if b, err := os.ReadFile(at); err == nil {
 		v := k.v
 		if json.Unmarshal(b, &v) == nil {

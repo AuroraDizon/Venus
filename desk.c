@@ -18,7 +18,7 @@ extern void deskEvent(int kind, int a, int b); // in desk.go; it only puts the e
 #define WM_HOOK (WM_APP + 3)
 #define WM_NOTE (WM_APP + 4)
 
-static HWND win, floating[2];
+static HWND win, floating[3];
 static HHOOK hook;
 static UINT taskbar;
 static NOTIFYICONDATAW tray;
@@ -288,14 +288,19 @@ static void tray_menu(void) {
 
 static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l) {
 	switch (m) {
-	case WM_HOTKEY: deskEvent(EV_HOTKEY, 0, 0); return 0;
+	case WM_HOTKEY: {
+		POINT p = {0, 0};
+		GetCursorPos(&p);
+		deskEvent(w == 2 ? EV_HERE : EV_HOTKEY, p.x, p.y);
+		return 0;
+	}
 	case WM_NOTE:
 		if (w == EV_MARKED) deskEvent(EV_MARKED, (short)LOWORD(l), (short)HIWORD(l));
 		else deskEvent((int)w, 0, 0);
 		return 0;
 	case WM_HOT:
-		UnregisterHotKey(h, 1);
-		return l == 0 || RegisterHotKey(h, 1, (UINT)w | MOD_NOREPEAT, (UINT)l);
+		UnregisterHotKey(h, 1 + (int)(w >> 8));
+		return l == 0 || RegisterHotKey(h, 1 + (int)(w >> 8), (UINT)(w & 255) | MOD_NOREPEAT, (UINT)l);
 	case WM_HOOK:
 		if (hook) { UnhookWindowsHookEx(hook); hook = NULL; }
 		if (w) hook = SetWindowsHookExW(WH_MOUSE_LL, mouse, GetModuleHandleW(NULL), 0);
@@ -342,8 +347,8 @@ int desk_run(void) {
 	RegisterClassW(&f);
 	win = CreateWindowExW(WS_EX_TOOLWINDOW, L"VenusDesk", L"Venus in the tray", WS_POPUP, 0, 0, 0, 0, NULL, NULL, me, NULL);
 	if (!win) return 1;
-	for (int i = 0; i < 2; i++)
-		floating[i] = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, L"VenusFloating", i ? L"Venus player" : L"Read with Venus", WS_POPUP, 0, 0, 1, 1, NULL, NULL, me, NULL);
+	for (int i = 0; i < 3; i++) // the mark on the page lets every click through
+		floating[i] = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | (i == MARK ? WS_EX_TRANSPARENT : 0), L"VenusFloating", i == BUTTON ? L"Read with Venus" : i == BAR ? L"Venus player" : L"Venus mark", WS_POPUP, 0, 0, 1, 1, NULL, NULL, me, NULL);
 	taskbar = RegisterWindowMessageW(L"TaskbarCreated");
 	tray_add();
 	deskEvent(EV_READY, 0, 0);
@@ -356,7 +361,7 @@ int desk_run(void) {
 }
 
 void desk_quit(void) { PostMessageW(win, WM_CLOSE, 0, 0); }
-int  desk_hotkey(int mods, int vk) { return (int)SendMessageW(win, WM_HOT, mods, vk); }
+int  desk_hotkey(int which, int mods, int vk) { return (int)SendMessageW(win, WM_HOT, which << 8 | mods, vk); }
 void desk_watch(int on) { SendMessageW(win, WM_HOOK, on, 0); }
 
 // ---- the clipboard

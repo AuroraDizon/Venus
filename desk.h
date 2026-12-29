@@ -3,13 +3,13 @@
 #ifndef VENUS_DESK_H
 #define VENUS_DESK_H
 
-enum { EV_READY = 1, EV_HOTKEY, EV_MARKED, EV_AWAY, EV_CLICK, EV_MOVED, EV_OPEN, EV_MENU, EV_SCREEN };
-enum { BUTTON = 0, BAR = 1 };                 // the two floating windows
+enum { EV_READY = 1, EV_HERE, EV_HOTKEY, EV_MARKED, EV_AWAY, EV_CLICK, EV_MOVED, EV_OPEN, EV_MENU, EV_SCREEN };
+enum { BUTTON = 0, BAR = 1, MARK = 2 };       // the floating windows
 enum { M_OPEN = 1, M_CLIP, M_PAUSE, M_STOP, M_BUTTON, M_LOGIN, M_QUIT, M_MINI };
 
 int  desk_run(void);                           // the message loop; returns when Venus should stop
 void desk_quit(void);
-int  desk_hotkey(int mods, int vk);            // 1 when Windows gave it to us; vk 0 lets it go
+int  desk_hotkey(int which, int mods, int vk);            // 1 when Windows gave it to us; vk 0 lets it go
 void desk_watch(int on);                       // notice highlighting with the mouse
 void desk_show(int which, int x, int y, int w, int h, const void *bgra);
 void desk_hide(int which);

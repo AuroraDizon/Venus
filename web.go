@@ -44,6 +44,9 @@ type App struct {
 	saved    string      // the last one
 	saving   context.CancelFunc
 	shortcut bool // Windows gave us the shortcut
+	here     bool // and the one for reading from the pointer
+	book     *book
+	markNow  chan struct{}
 
 	mu      sync.Mutex
 	tickets map[string]time.Time
@@ -59,9 +62,10 @@ func newID(n int) string { b := make([]byte, n); rand.Read(b); return hex.Encode
 
 func newApp(dir, voiceDir, pallas, profile string) *App {
 	a := &App{token: newID(24), profile: profile, voices: &models{dir: voiceDir, other: pallas, files: sayFiles}, set: openSettings(filepath.Join(dir, "settings.json")), shelf: openShelf(filepath.Join(dir, "saved")),
-		tickets: map[string]time.Time{}, windows: map[chan []byte]bool{}, barDue: make(chan struct{}, 1)}
+		tickets: map[string]time.Time{}, windows: map[chan []byte]bool{}, barDue: make(chan struct{}, 1), markNow: make(chan struct{}, 1), book: newBook()}
 	a.player = newPlayer(&speaker{m: a.voices}, func() (string, float64) { s := a.set.get(); return s.Voice, s.Speed }, func(n now) {
 		a.tell(n)
+		a.markDue()
 		select {
 		case a.barDue <- struct{}{}:
 		default:
@@ -77,20 +81,26 @@ func newApp(dir, voiceDir, pallas, profile string) *App {
 
 func (a *App) listen() {
 	go a.drawBars()
+	go a.drawMarks()
 	for e := range events {
 		switch e.kind {
 		case evReady:
 			s := a.set.get()
-			ok := setHotkey(s.Hotkey)
+			ok, here := setHotkey(0, s.Hotkey), setHotkey(1, s.Here)
 			a.mu.Lock()
-			a.shortcut = ok
+			a.shortcut, a.here = ok, here
 			a.mu.Unlock()
 			watchMouse(s.Button)
 			a.menu()
 			a.tellState()
 		case evHotkey:
 			hideFloating(floatButton)
-			a.readMarked(true)
+			a.readMarked(true, e.a, e.b)
+		case evHere:
+			a.hideButton()
+			if !a.readHere(e.a, e.b) {
+				balloon("Venus finds no text there", "Put the pointer on a word of the page, then press "+a.set.get().Here.Name+". Some books are shown as pictures, and those it can’t read.")
+			}
 		case evMarked:
 			a.showButton(e.a, e.b)
 		case evAway:
@@ -98,7 +108,7 @@ func (a *App) listen() {
 		case evClick:
 			if e.a == floatButton {
 				a.hideButton()
-				a.readMarked(false)
+				a.readMarked(false, 0, 0)
 				continue
 			}
 			if a.set.get().Small { // the planet alone: back to the small player
@@ -245,11 +255,14 @@ func (a *App) start(text string, from int, inside bool) bool {
 
 // readMarked reads what is highlighted in the program in front. The shortcut also stops and goes
 // on, when the same text is still highlighted or nothing is.
-func (a *App) readMarked(toggles bool) {
+func (a *App) readMarked(toggles bool, x, y int) {
 	t := tidy(grab())
 	n, j := a.player.state()
 	if n.Active && toggles && (strings.TrimSpace(t) == "" || t == j.text) {
 		a.player.toggle()
+		return
+	}
+	if strings.TrimSpace(t) == "" && toggles && a.readHere(x, y) { // nothing highlighted: from the pointer on
 		return
 	}
 	if !a.start(t, 0, false) {
@@ -404,6 +417,7 @@ type state struct {
 	Err      string   `json:"err,omitempty"`
 	Set      settings `json:"set"`
 	Shortcut bool     `json:"shortcut"`
+	Here     bool     `json:"hereok"`
 	Login    bool     `json:"login"`
 	Version  string   `json:"version"`
 }
@@ -418,7 +432,7 @@ func (a *App) state() state {
 	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	return state{"state", v, have, a.voices.total(), err, a.set.get(), a.shortcut, startsAtLogin(), appVersion}
+	return state{"state", v, have, a.voices.total(), err, a.set.get(), a.shortcut, a.here, startsAtLogin(), appVersion}
 }
 
 func (a *App) tellState() { a.tell(a.state()) }
@@ -592,6 +606,12 @@ func (a *App) serve(w http.ResponseWriter, r *http.Request, p string) {
 		if take(&v) {
 			a.mini(v.Text)
 		}
+	case p == "/_here" && post: // for the tests: as if the shortcut was pressed there
+		x, _ := strconv.Atoi(r.URL.Query().Get("x"))
+		y, _ := strconv.Atoi(r.URL.Query().Get("y"))
+		if !a.readHere(x, y) {
+			http.Error(w, "no text there", 404)
+		}
 	case p == "/_clip" && post:
 		t := tidy(copied())
 		if strings.TrimSpace(t) == "" {
@@ -684,14 +704,21 @@ func (a *App) serve(w http.ResponseWriter, r *http.Request, p string) {
 			return
 		}
 		v.Bar = was.Bar
-		if v.Hotkey != was.Hotkey {
-			if !v.Hotkey.ok() || !setHotkey(v.Hotkey) {
-				setHotkey(was.Hotkey)
+		for i, k := range []struct {
+			now, was hotkey
+			ok       *bool
+		}{{v.Hotkey, was.Hotkey, &a.shortcut}, {v.Here, was.Here, &a.here}} {
+			if k.now == k.was {
+				continue
+			}
+			same := v.Hotkey.Key == v.Here.Key && v.Hotkey.Mods == v.Here.Mods
+			if !k.now.ok() || same || !setHotkey(i, k.now) {
+				setHotkey(i, k.was)
 				http.Error(w, "Another program already uses that shortcut. Try a different one.", 409)
 				return
 			}
 			a.mu.Lock()
-			a.shortcut = true
+			*k.ok = true
 			a.mu.Unlock()
 		}
 		if err := a.set.change(func(s *settings) { *s = v }); err != nil {

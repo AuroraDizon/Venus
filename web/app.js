@@ -73,7 +73,7 @@ function draw() {
   const st = $('status'); st.replaceChildren();
   if (!state) return;
   if (now.active) st.textContent = now.paused ? 'Paused' : now.waking ? 'One moment…' : 'Click a word to go there or change it.';
-  else if (state.shortcut) { const k = document.createElement('kbd'); k.textContent = state.set.hotkey.name; st.append('Highlight text in any program, then press ', k); }
+  else if (state.shortcut) { const k = document.createElement('kbd'); k.textContent = state.set.hotkey.name; st.append('Highlight text in any program, or point at a word, then press ', k); }
   else st.textContent = 'Another program uses Venus’s shortcut. Choose a new one in Settings.';
   planet.reading(going && !now.waking); light();
 }
@@ -201,24 +201,23 @@ $('button').onchange = () => set({button: $('button').checked});
 $('login').onchange = () => ask('/_login?on=' + ($('login').checked ? 1 : 0));
 let recording = false;
 const NAMES = {Space: 'Space', Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\', Insert: 'Insert', Home: 'Home', End: 'End', PageUp: 'Page Up', PageDown: 'Page Down', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Pause: 'Pause'};
-$('hotkey').onclick = () => { recording = true; $('hotkey').textContent = 'Press the new shortcut…'; };
-$('hotkey').onblur = () => { recording = false; if (state) $('hotkey').textContent = state.set.hotkey.name; };
+for (const b of [$('hotkey'), $('herekey')]) { b.onclick = () => { recording = b; b.textContent = 'Press the new shortcut…'; }; b.onblur = () => { recording = false; if (state) b.textContent = state.set[b.dataset.k].name; }; }
 document.addEventListener('keydown', async e => {
   if (!recording) return; e.preventDefault(); e.stopPropagation();
-  if (e.key === 'Escape') return $('hotkey').blur();
+  const b = recording; if (e.key === 'Escape') return b.blur();
   if (['Control', 'Alt', 'Shift', 'Meta', 'AltGraph'].includes(e.key)) return;
   const key = /^Key/.test(e.code) ? e.code.slice(3) : /^Digit/.test(e.code) ? e.code.slice(5) : /^F\d+$/.test(e.code) ? e.code : NAMES[e.code];
   if (!key) return say('That key can’t be used. Try a letter.');
   if (!e.ctrlKey && !e.altKey && !/^F\d+$/.test(key)) return say('Hold Ctrl or Alt with it, so that typing doesn’t set it off.');
   const name = [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', key].filter(Boolean).join(' + ');
-  recording = false; await set({hotkey: {mods: (e.altKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) | (e.shiftKey ? 4 : 0), key: e.keyCode, name}}); $('hotkey').blur();
+  recording = false; await set({[b.dataset.k]: {mods: (e.altKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) | (e.shiftKey ? 4 : 0), key: e.keyCode, name}}); b.blur();
 }, true);
 
 function drawState() {
   const s = state.set, f = document.activeElement;
   if (f !== $('speed')) $('speed').value = s.speed; $('speedv').value = times($('speed').value);
   $('size').value = s.size; root.style.setProperty('--size', s.size + 'px'); $('button').checked = s.button; $('login').checked = state.login; $('version').textContent = state.version;
-  if (!recording) $('hotkey').textContent = s.hotkey.name;
+  for (const b of [$('hotkey'), $('herekey')]) if (recording !== b) b.textContent = s[b.dataset.k].name; $('herenote').hidden = state.hereok; $('herenote').textContent = 'Another program already uses this shortcut. Click it and press a different one.';
   $('hotnote').hidden = state.shortcut; $('hotnote').textContent = 'Another program already uses this shortcut. Click it and press a different one.';
   const getting = state.voices === 'getting', mb = n => Math.round(n / 1e6); $('fetch').hidden = state.voices === 'ready';
   $('fetchtitle').textContent = getting ? 'Getting the voices' : 'Venus needs its voices';

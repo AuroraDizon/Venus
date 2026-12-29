@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Venus book test</title><style>body{margin:0;font:20px/1.6 Georgia}#bar{padding:8px}#p{columns:2;column-gap:60px;height:560px;padding:20px 50px}#foot{padding:8px}p{margin:0 0 8px}</style>
+<div id="bar"><button>Search</button> <button>Display settings</button> <button>Add bookmark</button></div>
+<main id="p"></main><div id="foot"><button id="b">Previous Page</button> <span id="n"></span> <button id="f">Next Page</button></div>
+<script>
+const P = [`<h2>Chapter 1</h2><p><span style="float:left;font-size:50px;line-height:1">T</span>o begin the log, Idris wrote down the hour. The comet was low.<sup><a href="#1">2</a></sup> Given the cold, nobody stayed long.</p><p>Mara stayed. The lamp burned on the wall. In the morning they all climbed slowly over</p>`,
+ `<p>the frozen hill to the old station. Nobody spoke.</p><p>Then the radio woke up.</p>`, `<p>It was only the wind. The end of the log.</p>`];
+let i = 0; const show = () => { p.innerHTML = P[i]; n.textContent = `Page ${i + 1} of 3`; f.disabled = i === 2; }; f.onclick = () => setTimeout(() => { i++; show(); }, 350); b.onclick = () => { if (i) i--; show(); }; show();
+</script>
