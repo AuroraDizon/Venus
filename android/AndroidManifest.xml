@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.solless.venus" android:versionCode="8" android:versionName="0.6.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.solless.venus" android:versionCode="9" android:versionName="0.7.0">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
   <!-- On purpose there is no INTERNET permission: Venus itself can't send what it reads anywhere. -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
+  <!-- For the floating planet, if it is turned on: to draw above other apps. It can't see what is in them. -->
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
   <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
   <application android:label="Venus" android:icon="@mipmap/icon" android:theme="@style/Venus" android:allowBackup="false">
     <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
@@ -18,5 +21,8 @@
       <intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/plain"/></intent-filter>
     </activity>
     <service android:name=".Reader" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
+    <service android:name=".Float" android:exported="false" android:foregroundServiceType="specialUse">
+      <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="A small player that floats above other apps, turned on by the user"/>
+    </service>
   </application>
 </manifest>

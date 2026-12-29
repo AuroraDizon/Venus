@@ -15,7 +15,7 @@ public class Reader extends Service implements TextToSpeech.OnInitListener {
 
     static final String READ = "read", TOGGLE = "toggle", STOP = "stop", NEXT = "next", BACK = "back", KEEP = "keep";
     private int keptJob = -1; // the text that was saved from the notification
-    static Page page;
+    static Page page, floating; // the window, and the floating planet
     static Reader me;
     // the text to begin with: too long, perhaps, to travel in an Intent
     private static String waiting;
@@ -110,7 +110,10 @@ public class Reader extends Service implements TextToSpeech.OnInitListener {
 
     @Override public int onStartCommand(Intent i, int flags, int id) {
         String what = i == null || i.getAction() == null ? STOP : i.getAction();
-        if (what.equals(READ) && waiting != null) begin(waiting, waitingFrom);
+        if (what.equals(READ) && waiting != null) {
+            begin(waiting, waitingFrom);
+            Float.show(this);
+        }
         front(); // Android wants this after every start
         switch (what) {
             case TOGGLE: pause(!paused); break;
@@ -292,6 +295,7 @@ public class Reader extends Service implements TextToSpeech.OnInitListener {
         android.widget.Toast.makeText(this, ok ? "Saved in Venus" : "It couldn’t be saved.", android.widget.Toast.LENGTH_SHORT).show();
         front();
         if (page != null) page.shelf();
+        if (floating != null) floating.shelf();
     }
 
     /** another voice or speed */
@@ -312,7 +316,12 @@ public class Reader extends Service implements TextToSpeech.OnInitListener {
         if (!why.isEmpty() && page == null) android.widget.Toast.makeText(this, why, android.widget.Toast.LENGTH_LONG).show();
     }
 
-    private static void tell(boolean text) { if (page != null) page.changed(text); }
+    private static void tell(boolean text) {
+        if (page != null) page.changed(text);
+        if (floating != null) floating.changed(text);
+    }
+
+    static boolean saved() { return me != null && me.keptJob == job; }
 
     static JSONObject state(boolean whole) {
         JSONObject o = new JSONObject();

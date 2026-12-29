@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.*;
 import android.graphics.Color;
 import android.os.*;
+import android.provider.Settings;
 import android.speech.tts.*;
 import android.view.View;
 import android.webkit.*;
@@ -37,7 +38,7 @@ public class Main extends Activity implements Reader.Page {
         web.getSettings().setTextZoom(100); // Venus has a letter size of its own
         web.addJavascriptInterface(new Phone(), "Phone");
         web.setWebViewClient(new WebViewClient() {
-            @Override public void onPageFinished(WebView v, String u) { loaded = true; changed(true); tell("voices", voices); }
+            @Override public void onPageFinished(WebView v, String u) { loaded = true; changed(true); tell("voices", voices); tell("floats", String.valueOf(Float.wanted(Main.this))); }
         });
         frame.addView(web, new FrameLayout.LayoutParams(-1, -1));
         frame.setOnApplyWindowInsetsListener((v, in) -> {
@@ -61,6 +62,8 @@ public class Main extends Activity implements Reader.Page {
     @Override protected void onStart() {
         super.onStart();
         Reader.page = this;
+        Float.show(this); // also when the permission was just given
+        if (loaded) tell("floats", String.valueOf(Float.wanted(this)));
         if (loaded) changed(true);
         listVoices(); // again each time: more may have been installed
     }
@@ -181,6 +184,24 @@ public class Main extends Activity implements Reader.Page {
                 frame.setBackgroundColor(c);
                 int v = frame.getSystemUiVisibility(), light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
                 frame.setSystemUiVisibility(day ? v | light : v & ~light);
+            });
+        }
+        @JavascriptInterface public void paint(String colors) {
+            if (colors.equals(prefs.getString("paint", ""))) return;
+            prefs.edit().putString("paint", colors).apply();
+            runOnUiThread(() -> { if (Float.me != null) Float.me.restyle(); });
+        }
+        /** The floating planet on or off. Android has its own page for the permission. */
+        @JavascriptInterface public void floating(boolean on) {
+            prefs.edit().putBoolean("float", on).apply();
+            runOnUiThread(() -> {
+                if (!on) Float.remove();
+                else if (Settings.canDrawOverlays(Main.this)) Float.show(Main.this);
+                else {
+                    try { startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.fromParts("package", getPackageName(), null))); }
+                    catch (RuntimeException e) { tell("saved", "'This phone doesn’t allow floating windows.'"); }
+                }
+                tell("floats", String.valueOf(Float.wanted(Main.this)));
             });
         }
         @JavascriptInterface public String clip() {

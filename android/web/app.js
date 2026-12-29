@@ -1,6 +1,6 @@
 // The phone's screens. window.now and window.voices are called by the app (Main.java).
 const $ = id => document.getElementById(id), root = document.documentElement, text = $('text'), P = window.Phone;
-let keptID = ''; /* the saved text that's open: saving again changes that one */ let changing = false; let look = {lights: 'both', stars: true}; let st = {active: false}, list = [], loaded = false;
+let floating = false; let keptID = ''; /* the saved text that's open: saving again changes that one */ let changing = false; let look = {lights: 'both', stars: true}; let st = {active: false}, list = [], loaded = false;
 /* The text up to a place, or all of it. The browser keeps typed and pasted line breaks as <br>, which textContent leaves out. */
 function flat(node, at) {
   let s = '', done = false;
@@ -15,7 +15,7 @@ function flat(node, at) {
 }
 const settle = () => { if (text.firstElementChild) text.textContent = value(); };
 let timer; const say = (t, act, go) => { $('toast').textContent = t; if (act) { const b = document.createElement('button'); b.textContent = act; b.onclick = () => { $('toast').classList.remove('on'); go(); }; $('toast').append(b); } $('toast').classList.add('on'); clearTimeout(timer); timer = setTimeout(() => $('toast').classList.remove('on'), 5000); };
-const value = () => flat(), blank = () => { text.classList.toggle('blank', !value()); $('face').hidden = !!value(); };
+const value = () => flat(), blank = () => { text.classList.toggle('blank', !value()); $('face').hidden = !!value(); $('floatask').hidden = !!value() || floating; };
 function place(at) { const w = document.createTreeWalker(text, NodeFilter.SHOW_TEXT); let n, last; while ((n = w.nextNode())) { if (at <= n.length) return [n, at]; at -= n.length; last = n; } return last ? [last, last.length] : [text, 0]; }
 function range(a, b) { const r = document.createRange(); r.setStart(...place(a)); r.setEnd(...place(b)); return r; }
 const can = window.Highlight && CSS.highlights, lit = can ? {sentence: new Highlight(), word: new Highlight()} : null; if (can) { lit.word.priority = 1; for (const k in lit) CSS.highlights.set(k, lit[k]); }
@@ -60,6 +60,10 @@ function sky() { const c = $('sky'), k = devicePixelRatio || 1, w = c.width = in
 $('save').onclick = () => { if (!value().trim()) return say('There’s nothing to save yet.'); $('kinds').hidden = false; };
 $('kinds').onclick = e => { const k = e.target.dataset.k; if (k === undefined && e.target !== $('kinds')) return; $('kinds').hidden = true; if (k === 'venus') keepIt(); else if (k) P.save(value(), k); };
 window.saved = t => say(t);
+let asked = false; // for the planet above other apps
+window.floats = on => { if (asked && !on) $('floathelp').hidden = false; if (on) $('floathelp').hidden = true; floating = on; $('floaton').checked = on; blank(); };
+$('floaton').onchange = () => { asked = $('floaton').checked; P.floating($('floaton').checked); };
+$('floatask').onclick = () => { asked = true; page('settings'); P.floating(true); };
 function keepIt() { const id = P.keepText(keptID, value()); if (!id) return say('It couldn’t be saved.'); keptID = id; drawShelf(); say('Saved in Venus.', 'See it', () => page('saved')); }
 function drawShelf() {
   const l = JSON.parse(P.shelf() || '[]'); $('none').hidden = l.length > 0; if (!l.some(k => k.id === keptID)) keptID = '';
@@ -72,5 +76,5 @@ function small(tint) { // the little Venus has the same clouds
   if (!tint) { $('small').src = plainSmall; return; } const m = new Image(); m.onload = () => { const c = document.createElement('canvas'); c.width = m.width; c.height = m.height; const x = c.getContext('2d'); x.drawImage(m, 0, 0); const d = x.getImageData(0, 0, c.width, c.height), a = d.data, n = parseInt(tint.slice(1), 16), t = [n >> 16 & 255, n >> 8 & 255, n & 255]; for (let i = 0; i < a.length; i += 4) { const g = (.3 * a[i] + .55 * a[i + 1] + .15 * a[i + 2]) / 255; for (let k = 0; k < 3; k++) a[i + k] = Math.min(255, .82 * (t[k] * g * 1.2 + 102 * g * g * g) + .18 * a[i + k]); } x.putImageData(d, 0, 0); $('small').src = c.toDataURL(); }; m.src = plainSmall;
 }
 const planet = gas($('gas'), {picture: $('planet'), most: 560, rate: 26});
-theme({box: $('looks'), keep: t => P.keep('look', t), changed: v => { look = v; planet.look(v); small(v.tint); P.color(v.night, !!v.day); sky(); light(); }}).load(P.kept('look'));
+theme({box: $('looks'), keep: t => P.keep('look', t), changed: v => { look = v; planet.look(v); small(v.tint); P.color(v.night, !!v.day); P.paint(JSON.stringify(v.paint)); sky(); light(); }}).load(P.kept('look'));
 addEventListener('resize', sky); page('read'); blank(); draw(); drawShelf();
