@@ -1,0 +1,14 @@
+What Venus is made with
+
+- sherpa-onnx, by the k2-fsa project: Apache License 2.0
+- eSpeak NG, by its authors, inside sherpa-onnx, which is inside Venus.exe: GNU General Public License 3 or later. Because of it,
+  Venus.exe as a whole is under the GPL 3 (GPL-3.txt). Its source: https://github.com/AuroraDizon/Venus (Venus, MIT) and
+  https://github.com/k2-fsa/sherpa-onnx (tag v1.13.8, which names the eSpeak NG and piper-phonemize versions it is built with)
+- ONNX Runtime, by Microsoft: MIT License
+- Venus itself: MIT License, Copyright (c) 2026 Solless
+- Go, golang.org/x/sys and golang.org/x/image, by the Go Authors: BSD 3-Clause License
+- fpdf, by its authors: MIT License
+- Fonts Marcellus, Inter and Literata: SIL Open Font License 1.1
+
+Fetched by Venus once:
+- Kokoro 82M v1.0, the voices, by hexgrad: Apache License 2.0 (converted for sherpa-onnx)

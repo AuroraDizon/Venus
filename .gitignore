@@ -1,0 +1,8 @@
+dist/
+*.exe
+*.dll
+parts/parts.zip
+update.key
+key.jks
+key.pass
+android/out/

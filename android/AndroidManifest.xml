@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.solless.venus" android:versionCode="6" android:versionName="0.5.0">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+  <!-- On purpose there is no INTERNET permission: Venus herself can't send what she reads anywhere. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <uses-permission android:name="android.permission.WAKE_LOCK"/>
+  <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
+  <application android:label="Venus" android:icon="@mipmap/icon" android:theme="@style/Venus" android:allowBackup="false">
+    <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+        android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|layoutDirection|locale">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <!-- "Read with Venus" in the menu that appears when text is highlighted, and in Share -->
+    <activity android:name=".Take" android:exported="true" android:label="Read with Venus" android:theme="@style/Unseen" android:excludeFromRecents="true" android:taskAffinity="" android:noHistory="true">
+      <intent-filter><action android:name="android.intent.action.PROCESS_TEXT"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/plain"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/plain"/></intent-filter>
+    </activity>
+    <service android:name=".Reader" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
+  </application>
+</manifest>

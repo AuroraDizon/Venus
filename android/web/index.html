@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Venus</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>/*STYLE*/</style></head>
+<body><canvas id="sky" aria-hidden="true"></canvas>
+<div id="app">
+  <section id="read" class="page">
+    <header><img id="small" src="small.webp" alt=""><h1>Venus</h1><button class="btn" id="paste">Paste</button><button class="btn" id="save">Save</button><button class="btn" id="clear">Clear</button></header>
+    <div id="scroll"><div id="text" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Text to read" spellcheck="false"></div></div>
+    <div id="face"><img id="planet" src="venus.webp" alt=""><canvas id="gas" aria-hidden="true"></canvas></div>
+  </section>
+  <section id="saved" class="page" hidden><header><h1>Saved</h1></header><div class="in"><p id="none">Nothing saved yet. Press Save beside a text and choose “In Venus”, or use the bookmark in the notification while she reads. It stays here until you delete it.</p><div id="shelf"></div></div></section>
+  <section id="voices" class="page" hidden><header><h1>Voices</h1><button class="btn" id="more">Get more</button></header><div id="list"></div></section>
+  <section id="settings" class="page" hidden><header><h1>Settings</h1></header><div class="in"><div id="looks"></div>
+    <h2>Size of the letters</h2><input type="range" id="size" min="15" max="34" step="1" aria-label="Size of the letters">
+    <h2>Reading in any app</h2><p>Highlight some text. In the menu that appears, choose <b>Read with Venus</b>. It may be behind the three dots at the end of that menu. You stay in the app while she reads.</p>
+    <p>In an app without that menu, use <b>Share</b> and choose Venus, or copy the text and press Paste here.</p>
+    <p>Pause, skip and stop from the notification or the lock screen. She goes on with the screen off.</p>
+    <h2>Private</h2><p>Venus has no access to the internet, and what she reads is only kept when you press Save. Saved texts stay in Venus on this phone, and go when you delete them or remove the app. The voices belong to your phone. The ones marked “uses the internet” send the text to their maker to be spoken; the others work on the phone alone.</p></div></section>
+  <div id="deck">
+    <div id="progress"><i></i></div><p id="status" role="status"></p>
+    <div id="row"><button id="who"></button><button id="back" class="round" aria-label="Back a sentence"><svg viewBox="0 0 24 24"><path d="M18.5 6v12L9.5 12zM5.5 6h2.2v12H5.5z"/></svg></button><button id="play" class="round big" aria-label="Read aloud"><svg viewBox="0 0 24 24"><path id="playicon" d="M8 5.5v13l11-6.5z"/></svg></button><button id="next" class="round" aria-label="On a sentence"><svg viewBox="0 0 24 24"><path d="M5.5 6v12l9-6zM16.3 6h2.2v12h-2.2z"/></svg></button><button id="speed" aria-label="Speed"></button></div>
+    <nav id="tabs"><button data-p="read">Read</button><button data-p="saved">Saved</button><button data-p="voices">Voices</button><button data-p="settings">Settings</button></nav>
+  </div>
+</div>
+<div id="kinds" role="dialog" aria-label="Save as" hidden><div><h2>Save or export</h2><button data-k="venus">In Venus</button><button data-k="docx">Word document</button><button data-k="pdf">PDF</button><button data-k="txt">Plain text</button><button data-k="">Cancel</button></div></div>
+<div id="toast" role="alert"></div>
+<script>/*SCRIPT*/</script></body></html>
