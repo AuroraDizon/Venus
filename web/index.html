@@ -5,6 +5,7 @@
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div id="app">
+  <button class="btn" id="topup" type="button">Check for updates</button>
   <main id="stage">
     <div id="face"><img id="planet" src="venus.webp" alt="" draggable="false"><canvas id="gas" title="Drag to turn Venus" aria-hidden="true"></canvas>
       <svg id="ring" viewBox="0 0 400 400" aria-hidden="true"><circle class="track" cx="200" cy="200" r="194"/><circle id="run" cx="200" cy="200" r="194" pathLength="1" stroke-dasharray="0 2" transform="rotate(-90 200 200)"/></svg></div>
@@ -40,11 +41,12 @@
       <label class="row"><span>Start with Windows<small>Venus then waits by the clock from the start, also without a window.</small></span><input type="checkbox" class="sw" id="login"></label>
       <h2>This window</h2>
       <label class="row"><span>Size of the letters</span><input type="range" id="size" min="14" max="40" step="1"></label>
-      <h2>Private</h2><p>The voices run on this PC. What Venus reads isn’t sent anywhere, and is only kept when you press Save or Export. Deleting a saved text removes it for good. To see what you highlighted, it asks the program to copy it, then puts back what you had copied before.</p>
+      <h2>Private</h2><p>The voices run on this PC. Venus only asks GitHub whether there’s a new version. What it reads isn’t sent anywhere, and is only kept when you press Save or Export. Deleting a saved text removes it for good. To see what you highlighted, it asks the program to copy it, then puts back what you had copied before.</p>
       <h2>About</h2><p>Venus <span id="version"></span>, by Solless. The voices are Kokoro. <a href="licenses.txt" target="_blank">What Venus is made with</a></p>
     </div></div>
   </section>
 </div>
 <div id="toast" role="alert"></div>
+<script src="top.js"></script>
 <script type="module" src="app.js"></script>
 </body></html>

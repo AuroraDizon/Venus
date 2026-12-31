@@ -712,6 +712,16 @@ func (a *App) serve(w http.ResponseWriter, r *http.Request, p string) {
 			n, _ := strconv.Atoi(q.Get("to"))
 			a.player.seek(n)
 		}
+	case p == "/_newer" && post:
+		n, err := lookNewer()
+		if err != nil {
+			http.Error(w, err.Error(), 502)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(n)
+	case p == "/_getnewer" && post:
+		openReleases()
 	case p == "/_try":
 		v := voiceOf(r.URL.Query().Get("voice"))
 		a.player.pause(true)

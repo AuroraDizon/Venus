@@ -262,3 +262,8 @@ function live() {
   e.onerror = () => { $('status').textContent = 'Venus has stopped. Open it again from its icon.'; };
 }
 looks.load(localStorage.look); page('read'); blank(); draw(); live(); drawVoices(); sounds(null, false); fetch('/_shelf').then(r => r.json()).then(drawShelf);
+
+// ---- a new version: GitHub is asked when the window opens, and twice a day
+const topup = TopUpdate({app: 'Venus', button: $('topup'), what: 'Open its page', text: 'Its page opens in your browser. Download Venus.exe there, close Venus, and put the new one in place of the old. Your settings and saved texts stay.', look: askNewer, go: () => fetch('/_getnewer', {method: 'POST'})});
+async function askNewer() { const r = await fetch('/_newer', {method: 'POST'}); if (!r.ok) throw new Error(await r.text()); return (await r.json()).version; }
+const quietly = () => askNewer().then(v => topup.is(v), () => {}); setTimeout(quietly, 4000); setInterval(quietly, 12 * 36e5);
