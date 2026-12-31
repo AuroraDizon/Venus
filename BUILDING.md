@@ -14,7 +14,7 @@
 
 Windows (Go, Python 3, and a C compiler: mingw-w64, or zig.exe through a `zcc.cmd` with `@"...\zig.exe" cc -target x86_64-windows-gnu %*`):
 
-    python tools/winres.py venus.ico 0.6.0      # after changing the icon or version
+    python tools/winres.py venus.ico 0.6.1      # after changing the icon or version
     CC=path/to/zcc.cmd bash tools/pack.sh       # gives dist/Venus.exe
 
 Android: `python android/build.py --tools ... --platform ... --jdk ... --keys FOLDER` (see the top of the file).

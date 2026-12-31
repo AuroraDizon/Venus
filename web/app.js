@@ -198,6 +198,7 @@ $('speed').onchange = () => set({speed: +$('speed').value});
 $('size').oninput = () => root.style.setProperty('--size', $('size').value + 'px');
 $('size').onchange = () => set({size: +$('size').value});
 $('button').onchange = () => set({button: $('button').checked});
+$('stay').onchange = () => set({stay: $('stay').checked});
 $('login').onchange = () => ask('/_login?on=' + ($('login').checked ? 1 : 0));
 let recording = false;
 const NAMES = {Space: 'Space', Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\', Insert: 'Insert', Home: 'Home', End: 'End', PageUp: 'Page Up', PageDown: 'Page Down', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Pause: 'Pause'};
@@ -216,7 +217,7 @@ document.addEventListener('keydown', async e => {
 function drawState() {
   const s = state.set, f = document.activeElement;
   if (f !== $('speed')) $('speed').value = s.speed; $('speedv').value = times($('speed').value);
-  $('size').value = s.size; root.style.setProperty('--size', s.size + 'px'); $('button').checked = s.button; $('login').checked = state.login; $('version').textContent = state.version;
+  $('size').value = s.size; root.style.setProperty('--size', s.size + 'px'); $('button').checked = s.button; $('stay').checked = s.stay || state.login; $('stay').disabled = state.login; $('login').checked = state.login; $('version').textContent = state.version;
   for (const b of [$('hotkey'), $('herekey')]) if (recording !== b) b.textContent = s[b.dataset.k].name; $('herenote').hidden = state.hereok; $('herenote').textContent = 'Another program already uses this shortcut. Click it and press a different one.';
   $('hotnote').hidden = state.shortcut; $('hotnote').textContent = 'Another program already uses this shortcut. Click it and press a different one.';
   const getting = state.voices === 'getting', mb = n => Math.round(n / 1e6); $('fetch').hidden = state.voices === 'ready';

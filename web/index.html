@@ -36,7 +36,8 @@
       <div class="row"><span>Read what I highlighted</span><button class="btn" id="hotkey" data-k="hotkey"></button></div><p id="hotnote" class="warn" hidden></p>
       <div class="row"><span>Read on from the pointer<small>Put the pointer on a word of a book or web page. Venus reads from there, marks each word, and turns the page when there’s a “Next page” button.</small></span><button class="btn" id="herekey" data-k="here"></button></div><p id="herenote" class="warn" hidden></p>
       <label class="row"><span>Show a button when I highlight text with the mouse</span><input type="checkbox" class="sw" id="button"></label>
-      <label class="row"><span>Start with Windows<small>Venus waits in the tray, beside the clock. It has to be running to read what you highlight.</small></span><input type="checkbox" class="sw" id="login"></label>
+      <label class="row"><span>Stay by the clock when I close this window<small>Venus can only read what you highlight while it’s running. When this is off, closing the window closes Venus.</small></span><input type="checkbox" class="sw" id="stay"></label>
+      <label class="row"><span>Start with Windows<small>Venus then waits by the clock from the start, also without a window.</small></span><input type="checkbox" class="sw" id="login"></label>
       <h2>This window</h2>
       <label class="row"><span>Size of the letters</span><input type="range" id="size" min="14" max="40" step="1"></label>
       <h2>Private</h2><p>The voices run on this PC. What Venus reads isn’t sent anywhere, and is only kept when you press Save or Export. Deleting a saved text removes it for good. To see what you highlighted, it asks the program to copy it, then puts back what you had copied before.</p>

@@ -475,6 +475,31 @@ func (a *App) openWindow() {
 	}
 }
 
+// unseen says that nothing of Venus is on the screen, and that it wasn't asked to stay: not by its setting, and not
+// by starting with Windows. The small player counts as seen.
+func (a *App) unseen() bool {
+	a.mu.Lock()
+	open := len(a.windows) > 0
+	a.mu.Unlock()
+	n, _ := a.player.state()
+	return !open && !n.Active && !a.pinned.Load() && !a.set.get().Stay && !startsAtLogin()
+}
+
+// stopWithWindow ends Venus a few seconds after its window is closed, so that it never stays behind unnoticed.
+func (a *App) stopWithWindow(stop func()) {
+	for came := false; !came; time.Sleep(time.Second) { // the first one may take a while
+		a.mu.Lock()
+		came = len(a.windows) > 0
+		a.mu.Unlock()
+	}
+	for gone := 0; gone < 6; time.Sleep(time.Second) { // a reload is much quicker
+		if gone++; !a.unseen() {
+			gone = 0
+		}
+	}
+	stop()
+}
+
 // ticket makes an address that lets one window in, once.
 func (a *App) ticket() string {
 	t := newID(20)

@@ -32,6 +32,7 @@ type settings struct {
 	Look   string    `json:"look"`  // what the window keeps about its colors
 	Paint  [6]string `json:"paint"` // for what floats: back, line, light, letters, clouds, the word being said
 	Small  bool      `json:"small"` // the small player is only the planet
+	Stay   bool      `json:"stay"`  // by the clock when the window is closed; otherwise Venus stops with it
 	Bar    *[2]int   `json:"bar,omitempty"`
 }
 

@@ -36,7 +36,7 @@ Venus is part of the [Nox Requiem solar system](https://nox-requiem.github.io) o
 2. Open it. Windows may say it doesn't know the program yet: choose **More info**, then **Run anyway**.
 3. The first time, Venus fetches its voices (366 MB). After that it works without the internet.
 
-You need 64-bit Windows 10 or 11, with Microsoft Edge or Google Chrome. A graphics card isn't needed. Venus waits beside the clock; to have it there every day, turn on **Start with Windows** in Settings.
+You need 64-bit Windows 10 or 11, with Microsoft Edge or Google Chrome. A graphics card isn't needed. Closing the window closes Venus. To have it read what you highlight without its window, turn on **Stay by the clock** in Settings, or **Start with Windows** to have it there every day.
 
 **Android 8 and newer**
 

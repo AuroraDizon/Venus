@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const appVersion = "0.6.0"
+const appVersion = "0.6.1"
 
 const firstPort = 47991
 
@@ -105,6 +105,9 @@ func main() {
 		go a.player.voices.warm(a.set.get().Voice)
 	}
 	go a.listen()
+	if !*hidden && !*noWindow {
+		go a.stopWithWindow(deskQuit)
+	}
 	go func() {
 		for range time.Tick(time.Minute) {
 			if n, _ := a.player.state(); !n.Active {
@@ -112,7 +115,7 @@ func main() {
 			}
 		}
 	}()
-	deskRun() // until Quit is chosen
+	deskRun() // until Quit is chosen, or the window is closed
 	a.player.end()
 	os.Remove(sesFile)
 	closeWindows()
