@@ -4,7 +4,7 @@
 
 **Highlight any text, and Venus reads it to you.** For Windows and Android. On a PC the voices run on your own computer: no account, no subscription, and nothing you have read to you is sent anywhere.
 
-Venus is part of the [Solless solar system](https://auroradizon.github.io) of apps.
+Venus is part of the [Nox Requiem solar system](https://nox-requiem.github.io) of apps.
 
 > **Public beta.** Venus works, but it's new. Expect rough edges, and please [report what you find](https://github.com/AuroraDizon/Venus/issues).
 
@@ -64,4 +64,4 @@ Venus doesn't update itself yet: look here for new versions. A new one takes ove
 
 Venus's own code is [MIT licensed](LICENSE). The voices are [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0), through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). Venus.exe as a whole is under the [GPL 3](GPL-3.txt), because eSpeak NG is inside it. [LICENSES.txt](LICENSES.txt) has the whole list, and [BUILDING.md](BUILDING.md) tells how to build it.
 
-Made by **Solless**. Say hello on [Discord](https://discord.gg/v7X4qz9tAx).
+Made by **Nox Requiem**. Say hello on [Discord](https://discord.gg/v7X4qz9tAx).
