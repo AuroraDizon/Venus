@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/logo.png" width="200" alt="Venus's logo: a violet planet wrapped in swirling clouds"></p>
+<p align="center"><img src="docs/logo.png" width="200" alt="Venus's logo: a violet planet wrapped in swirling clouds, with a speaker of violet glass"></p>
 
 # Venus
 
